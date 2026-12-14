@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="助眠噪音">
+<title>助眠噪音</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #0d1117; color: #c9d1d9;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+    user-select: none; -webkit-user-select: none;
+  }
+  h1 { font-weight: 400; font-size: 18px; color: #8b949e; margin: 0; letter-spacing: 2px; }
+  #play {
+    width: 160px; height: 160px; border-radius: 50%; border: 2px solid #30363d;
+    background: #161b22; color: #c9d1d9; font-size: 56px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  #play.on { border-color: #58a6ff55; box-shadow: 0 0 40px #58a6ff22; }
+  #play svg { width: 56px; height: 56px; fill: currentColor; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 360px; }
+  .row button {
+    background: #161b22; color: #8b949e; border: 1px solid #30363d; border-radius: 20px;
+    padding: 9px 16px; font-size: 15px; cursor: pointer;
+  }
+  .row button.sel { color: #e6edf3; border-color: #58a6ff; background: #1f2a3a; }
+  .label { font-size: 13px; color: #6e7681; margin-bottom: -18px; }
+  #status { font-size: 15px; color: #8b949e; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+  #volwrap { display: flex; align-items: center; gap: 10px; width: 240px; color: #6e7681; font-size: 13px; }
+  #vol { flex: 1; accent-color: #58a6ff; }
+  #offline { font-size: 12px; color: #484f58; position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+  <h1>助眠噪音</h1>
+  <button id="play" aria-label="播放"></button>
+  <div id="status"></div>
+
+  <div class="label">声音</div>
+  <div class="row" id="sounds">
+    <button data-s="white">白噪音</button>
+    <button data-s="pink">粉红噪音</button>
+    <button data-s="brown">棕噪音</button>
+  </div>
+
+  <div class="label">定时关闭（最后 40 秒渐弱）</div>
+  <div class="row" id="timers">
+    <button data-m="0">不定时</button>
+    <button data-m="15">15 分</button>
+    <button data-m="30">30 分</button>
+    <button data-m="60">1 小时</button>
+    <button data-m="120">2 小时</button>
+    <button data-m="480">8 小时</button>
+  </div>
+
+  <div id="volwrap"><span>音量</span><input id="vol" type="range" min="0" max="1" step="0.01"></div>
+  <div id="offline"></div>
+
+  <audio id="audio" preload="auto" playsinline></audio>
+<script src="app.js"></script>
+</body>
+</html>
