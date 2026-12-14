@@ -38,6 +38,11 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: ./gradlew --no-daemon -PversionCode=${{ github.run_number }} assembleDebug assembleRelease bundleRelease lintRelease
 
+      - name: Show release signing certificate
+        run: |
+          echo "AAB signer (compare with your upload key's SHA-256):"
+          keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | grep -E "Owner|SHA256" || echo "::warning::AAB is not signed"
+
       - uses: actions/upload-artifact@v4
         with:
           name: sleep-noise-${{ github.run_number }}
