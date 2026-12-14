@@ -11,27 +11,36 @@ shot() {
   # also print into the job log so screenshots can be read without artifact storage access
   set +x; echo "B64BEGIN $1"; base64 -w0 "$OUT/$1.png"; echo; echo "B64END"; set -x
 }
-tap_desc() { # tap the view whose content-desc or text matches $1
+find_node() { # prints center "x y" of the first view whose content-desc/text matches regex $1
   for i in 1 2 3 4 5; do  # dump can fail with "could not get idle state" while the countdown ticks
     adb shell rm -f /sdcard/ui.xml
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb shell ls /sdcard/ui.xml >/dev/null 2>&1 && break
     sleep 1
   done
-  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
-  b=$(python3 - "$1" "$OUT/ui.xml" <<'PY'
+  adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" 2>/dev/null || true
+  python3 - "$1" "$OUT/ui.xml" <<'PY'
 import re,sys
 want,f=sys.argv[1],sys.argv[2]
-x=open(f,encoding='utf-8').read()
+try: x=open(f,encoding='utf-8').read()
+except Exception: x=''
 for m in re.finditer(r'<node [^>]*>',x):
     n=m.group(0)
     if re.search(r'(content-desc|text)="(' + want + ')',n):
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()))
         print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
-)
-  [ -n "$b" ] || { echo "not found: $1"; exit 1; }
-  adb shell input tap $b
+}
+tap_desc() {
+  for attempt in 1 2 3; do
+    b=$(find_node "$1")
+    if [ -n "$b" ]; then adb shell input tap $b; return 0; fi
+    # emulator system ANR dialogs ("Pixel Launcher isn't responding") can cover the app
+    w=$(find_node "Wait|等待")
+    [ -n "$w" ] && adb shell input tap $w
+    sleep 3
+  done
+  echo "not found: $1"; exit 1
 }
 if [ "$API" -ge 33 ]; then adb shell cmd locale set-app-locales $PKG --locales zh-CN || true; fi
 adb shell am start -W -n $PKG/.MainActivity
