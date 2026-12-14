@@ -83,8 +83,11 @@ jobs:
           path: shots-${{ matrix.api }}
 
   # Uploads the signed AAB to the Play "internal testing" track.
-  # Runs only on main, after the emulator tests pass, and only when the
-  # PLAY_SERVICE_ACCOUNT_JSON secret exists (see android/PUBLISHING.md).
+  # Runs only on main, after the emulator tests pass, and only when the repo
+  # variable PLAY_UPLOAD_ENABLED is "true" (see android/PUBLISHING.md).
+  # Signs in to Google with GitHub's OIDC token (Workload Identity Federation),
+  # so there is no service account key to store. The identity provider only
+  # accepts this repository's main branch. The IDs below are not secrets.
   # The first AAB must be uploaded by hand in Play Console; Google's API
   # can't do that. Until the app's first release is rolled out, Play only
   # accepts "draft" releases from the API, so the default is draft. After
@@ -92,23 +95,23 @@ jobs:
   # to testers automatically.
   play-internal:
     needs: [build, emulator-test]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.PLAY_UPLOAD_ENABLED == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Check for Play credentials
-        id: creds
-        env:
-          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$SA" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
-          else echo "::notice::No PLAY_SERVICE_ACCOUNT_JSON secret; skipping Play upload"; fi
       - uses: actions/download-artifact@v4
-        if: steps.creds.outputs.ok == 'true'
         with: { name: "sleep-noise-${{ github.run_number }}", path: out }
-      - uses: r0adkll/upload-google-play@v1
-        if: steps.creds.outputs.ok == 'true'
+      - name: Sign in to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          workload_identity_provider: projects/363853316736/locations/global/workloadIdentityPools/github/providers/sleep-noise
+          service_account: play-uploader@sleep-noise-publish.iam.gserviceaccount.com
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
           packageName: io.github.melonclaw.sleepnoise
           releaseFiles: out/outputs/bundle/release/app-release.aab
           tracks: internal
