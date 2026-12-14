@@ -146,17 +146,25 @@ class MainActivity : Activity() {
 
     private fun space(parent: LinearLayout, h: Int) = parent.addView(View(this), LinearLayout.LayoutParams(1, dp(h)))
 
+    private var shownPlaying: Boolean? = null
+
+    private fun TextView.setIfChanged(s: String) { if (text.toString() != s) text = s }
+
+    /** Polled twice a second; only touches views whose content actually changed. */
     private fun render() {
         val playing = PlayerState.playing
-        playIcon.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
-        playBtn.contentDescription = getString(if (playing) R.string.pause else R.string.play)
-        playBtn.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(0xB00D1117.toInt())
-            setStroke(dp(2), if (playing) 0x9958A6FF.toInt() else 0xFF30363D.toInt())
+        if (shownPlaying != playing) {
+            shownPlaying = playing
+            playIcon.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+            playBtn.contentDescription = getString(if (playing) R.string.pause else R.string.play)
+            playBtn.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xB00D1117.toInt())
+                setStroke(dp(2), if (playing) 0x9958A6FF.toInt() else 0xFF30363D.toInt())
+            }
         }
-        timerChip.text = getString(R.string.timer_chip, label(Prefs.minutes))
-        status.text = when {
+        timerChip.setIfChanged(getString(R.string.timer_chip, label(Prefs.minutes)))
+        status.setIfChanged(when {
             !playing -> ""
             PlayerState.endAt == 0L -> getString(R.string.status_continuous, getString(R.string.brown))
             else -> {
@@ -165,7 +173,7 @@ class MainActivity : Activity() {
                 val t = if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
                 if (PlayerState.fading) getString(R.string.status_fading, t) else getString(R.string.status_remaining, getString(R.string.brown), t)
             }
-        }
+        })
     }
 
     private fun label(m: Int): String = when {

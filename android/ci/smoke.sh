@@ -12,7 +12,12 @@ shot() {
   set +x; echo "B64BEGIN $1"; base64 -w0 "$OUT/$1.png"; echo; echo "B64END"; set -x
 }
 tap_desc() { # tap the view whose content-desc or text matches $1
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+  for i in 1 2 3 4 5; do  # dump can fail with "could not get idle state" while the countdown ticks
+    adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb shell ls /sdcard/ui.xml >/dev/null 2>&1 && break
+    sleep 1
+  done
   adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
   b=$(python3 - "$1" "$OUT/ui.xml" <<'PY'
 import re,sys
