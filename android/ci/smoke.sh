@@ -4,6 +4,8 @@
 set -euxo pipefail
 APK=$1; OUT=$2; PKG=io.github.melonclaw.sleepnoise
 mkdir -p "$OUT"
+trap 'set +x; echo "=== logcat (app) ==="; adb logcat -d -v brief | grep -iE "sleepnoise|AndroidRuntime|AudioTrack|NoiseService|FATAL" | tail -150' ERR
+adb logcat -c || true
 adb install -r -g "$APK"
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 shot() {
