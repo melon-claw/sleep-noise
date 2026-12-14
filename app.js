@@ -37,6 +37,7 @@ function setLoopSrc() {
 }
 
 function render() {
+  document.body.classList.toggle('brown', sound === 'brown');
   playBtn.innerHTML = playing ? PAUSE : PLAY;
   playBtn.classList.toggle('on', playing);
   playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');

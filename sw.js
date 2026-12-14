@@ -1,7 +1,8 @@
-const CACHE = 'sleepnoise-v1';
+const CACHE = 'sleepnoise-v2';
 const FILES = [
   './', 'index.html', 'app.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
+  'img/brown-portrait.webp', 'img/brown-landscape.webp',
   ...['white', 'pink', 'brown'].flatMap(k => [`audio/${k}.wav`, `audio/${k}-fade.wav`]),
 ];
 
