@@ -28,7 +28,7 @@ def write(path, y):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((y * 32767).astype('<i2').tobytes())
 
-write(f'{out}/brown.wav', x)
+write(f'{out}/brown-b.wav', x)
 m = SR * FADE_S
 t = np.arange(m) / m
-write(f'{out}/brown-fade.wav', x[:m] * np.cos(t * np.pi / 2) ** 2)
+write(f'{out}/brown-b-fade.wav', x[:m] * np.cos(t * np.pi / 2) ** 2)

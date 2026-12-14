@@ -1,13 +1,14 @@
-const CACHE = 'sleepnoise-v5';
+const CACHE = 'sleepnoise-v6';
 const FILES = [
   './', 'index.html', 'app.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
   'img/brown-portrait.webp', 'img/brown-landscape.webp',
-  'audio/brown.wav', 'audio/brown-fade.wav',
+  'audio/brown-b.wav', 'audio/brown-b-fade.wav',
 ];
 
+// cache: 'reload' bypasses the HTTP cache so an update never re-caches old files.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

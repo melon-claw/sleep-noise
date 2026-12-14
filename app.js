@@ -2,8 +2,9 @@ const FADE_S = 40;
 const PRESETS = [0, 30, 600];
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-const LOOP_SRC = 'audio/brown.wav';
-const FADE_SRC = 'audio/brown-fade.wav';
+const VERSION = 'v6';
+const LOOP_SRC = 'audio/brown-b.wav';
+const FADE_SRC = 'audio/brown-b-fade.wav';
 
 const T = {
   zh: {
@@ -80,7 +81,7 @@ function render() {
   customMin.placeholder = t.min;
   $('#custom span').textContent = t.min;
   $('#custom button').textContent = t.ok;
-  $('#offline').textContent = swReady ? t.offline : '';
+  $('#offline').textContent = (swReady ? t.offline + ' · ' : '') + VERSION;
   playBtn.innerHTML = playing ? PAUSE : PLAY;
   playBtn.classList.toggle('on', playing);
   playBtn.setAttribute('aria-label', playing ? L().pause : L().play);
@@ -211,7 +212,13 @@ setLoopSrc();
 render();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+  // A new version took over: reload to pick up its files, unless audio is playing.
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !playing) location.reload();
+    hadController = true;
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(() => {
     swReady = true; render();
   }).catch(() => {});
 }
