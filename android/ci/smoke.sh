@@ -33,17 +33,18 @@ for m in re.finditer(r'<node [^>]*>',x):
         print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
 }
-tap_desc() {
+wait_node() { # like find_node, but retries and dismisses system dialogs; fails if never found
   for attempt in 1 2 3; do
     b=$(find_node "$1")
-    if [ -n "$b" ]; then adb shell input tap $b; return 0; fi
+    if [ -n "$b" ]; then echo "$b"; return 0; fi
     # emulator system ANR dialogs ("Pixel Launcher isn't responding") can cover the app
     w=$(find_node "Wait|等待")
     [ -n "$w" ] && adb shell input tap $w
     sleep 3
   done
-  echo "not found: $1"; exit 1
+  echo "not found: $1" >&2; return 1
 }
+tap_desc() { local at; at=$(wait_node "$1"); adb shell input tap $at; }
 if [ "$API" -ge 33 ]; then adb shell cmd locale set-app-locales $PKG --locales zh-CN || true; fi
 adb shell am start -W -n $PKG/.MainActivity
 PKGS=$(adb shell pm list packages -U)
@@ -54,7 +55,7 @@ shot 01-idle-zh
 tap_desc "播放|Play"
 sleep 4
 shot 02-playing-zh
-[ -n "$(find_node 'v[0-9]+[.][0-9]+[.][0-9]+')" ] # version label is visible
+wait_node 'v[0-9]+[.][0-9]+[.][0-9]+' # version label is visible
 adb shell dumpsys activity services $PKG | tee "$OUT/services.txt"
 grep -q "isForeground=true" "$OUT/services.txt"
 adb shell dumpsys media_session | tee "$OUT/media_session.txt"
