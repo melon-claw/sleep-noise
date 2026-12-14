@@ -9,9 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.app.LocaleManager
 import android.content.pm.ServiceInfo
-import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -78,16 +76,7 @@ class NoiseService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     /** Strings in the app's chosen language (Android 13+ per-app language), else the system's. */
-    private fun str(id: Int): String {
-        if (Build.VERSION.SDK_INT >= 33) {
-            val locales = getSystemService(LocaleManager::class.java).applicationLocales
-            if (!locales.isEmpty) {
-                val cfg = Configuration(resources.configuration).apply { setLocales(locales) }
-                return createConfigurationContext(cfg).getString(id)
-            }
-        }
-        return getString(id)
-    }
+    private fun str(id: Int): String = Lang.wrap(this).getString(id)
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {

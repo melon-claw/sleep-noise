@@ -1,10 +1,9 @@
 package io.github.melonclaw.sleepnoise
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -40,6 +39,11 @@ class MainActivity : Activity() {
 
     private val tick = object : Runnable {
         override fun run() { render(); ui.postDelayed(this, 500) }
+    }
+
+    // Below Android 13 the in-app language is applied here; on 13+ the system does it.
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(if (Build.VERSION.SDK_INT >= 33) base else Lang.wrap(base))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,15 +129,34 @@ class MainActivity : Activity() {
         }
         root.addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
+        // Language toggle, top-right, like the web app's EN / 中文 button. Shows the other language.
+        val zh = Lang.current(this) == "zh"
+        val langBtn = text(if (zh) "EN" else "中文", 13f, 0xFFC9D1D9.toInt()).apply {
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            contentDescription = if (zh) "Switch to English" else "切换到中文"
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(0x800D1117.toInt()); setStroke(dp(1), 0xFF30363D.toInt())
+            }
+            isClickable = true; isFocusable = true
+            setOnClickListener { Lang.set(this@MainActivity, if (zh) "en" else "zh") }
+        }
+        val langLp = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END)
+        root.addView(langBtn, langLp)
+
         scroll.setOnApplyWindowInsetsListener { v, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 v.setPadding(i.left, i.top, i.right, i.bottom)
+                langLp.setMargins(0, i.top + dp(12), i.right + dp(16), 0)
             } else {
                 @Suppress("DEPRECATION")
                 v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
                     insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+                @Suppress("DEPRECATION")
+                langLp.setMargins(0, insets.systemWindowInsetTop + dp(12), insets.systemWindowInsetRight + dp(16), 0)
             }
+            langBtn.layoutParams = langLp
             insets
         }
         return root
@@ -190,14 +213,8 @@ class MainActivity : Activity() {
         if (PlayerState.playing) {
             NoiseService.instance?.stopPlayback()
         } else {
-            if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                !getPreferences(MODE_PRIVATE).getBoolean("askedNotif", false)
-            ) {
-                // Only for the lock-screen / notification controls; playback works without it.
-                getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotif", true).apply()
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-            }
+            // No notification-permission prompt: media-session notifications (lock screen /
+            // shade controls) are exempt from POST_NOTIFICATIONS on Android 13+.
             startForegroundService(Intent(this, NoiseService::class.java).setAction(NoiseService.ACTION_PLAY))
         }
         ui.postDelayed({ render() }, 50)

@@ -82,13 +82,13 @@ android/
 ```xml
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 ...
 <service android:name=".NoiseService" android:foregroundServiceType="mediaPlayback" />
 ```
 
 - 前台服务从 Android 14 起必须写明 **类型**。这里是 `mediaPlayback`（媒体播放），Play 上架时也要为它填一份声明。
-- 通知权限从 Android 13 起要在运行时向用户申请。用户拒绝也能播放，只是通知栏看不到控制条。
+- **不申请通知权限**：Android 13 起普通通知需要用户授权，但和媒体会话（MediaSession）绑定的播放通知是豁免的，所以锁屏和通知栏的播放控制不需要这个权限，也不会弹窗打扰。
+- 语言：右上角 中文 / EN 按钮。Android 13+ 用系统的「应用语言」（`LocaleManager`），系统设置里也能改；更老的版本存在 SharedPreferences 里，在 `attachBaseContext` 里套用。
 - **没有** `INTERNET` 权限，所以这个 App 物理上就联不了网。隐私政策里「不收集数据」可以直接验证。
 
 ### 5.2 `MainActivity.kt`：界面
