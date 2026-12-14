@@ -1,10 +1,8 @@
 package io.github.melonclaw.sleepnoise
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -190,14 +188,8 @@ class MainActivity : Activity() {
         if (PlayerState.playing) {
             NoiseService.instance?.stopPlayback()
         } else {
-            if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                !getPreferences(MODE_PRIVATE).getBoolean("askedNotif", false)
-            ) {
-                // Only for the lock-screen / notification controls; playback works without it.
-                getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotif", true).apply()
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-            }
+            // No notification-permission prompt: media-session notifications (lock screen /
+            // shade controls) are exempt from POST_NOTIFICATIONS on Android 13+.
             startForegroundService(Intent(this, NoiseService::class.java).setAction(NoiseService.ACTION_PLAY))
         }
         ui.postDelayed({ render() }, 50)

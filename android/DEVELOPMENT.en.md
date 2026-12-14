@@ -82,13 +82,12 @@ If you know web development, here is a rough mapping:
 ```xml
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 ...
 <service android:name=".NoiseService" android:foregroundServiceType="mediaPlayback" />
 ```
 
 - Since Android 14, a foreground service must declare its **type**. Here it is `mediaPlayback`, and the Play Console asks you to fill in a declaration for it.
-- Since Android 13, the app must ask the user for notification permission at runtime. If the user declines, playback still works; only the notification controls are hidden.
+- **No notification permission prompt**: since Android 13 ordinary notifications need the user's permission, but playback notifications tied to a MediaSession are exempt, so the app never prompts for it and the lock-screen and shade controls still show. The manifest still declares the permission (Lint requires it, and it lets users turn it on in system Settings); declaring it does not trigger a prompt.
 - There is **no** `INTERNET` permission, so the app physically can't go online. That makes the privacy policy's "we collect no data" directly verifiable.
 
 ### 5.2 `MainActivity.kt`: the screen
