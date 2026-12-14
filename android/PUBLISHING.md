@@ -8,7 +8,7 @@
 - **完全离线**：棕噪音循环音频（5 分钟无缝循环）内置在 App 里，与网页版同一份（`scripts/gen.py` 生成，无缝循环）。不申请网络权限。
 - **定时淡出由音频线程驱动**：最后 40 秒平方曲线渐弱，到点自动停止并移除通知。
 - 处理了来电/其他 App 抢音频焦点（暂停后恢复）、拔耳机（停止）。
-- 语言：默认中文，系统语言为英文时显示英文；Android 13+ 可在系统「应用语言」里单独切换。
+- 语言：**默认英文**（面向 Google Play 全球用户），手机系统语言是中文时显示中文；Android 13+ 可在系统「应用语言」里单独切换。
 - 音量用系统媒体音量（音量键直接调）。
 
 包名 `io.github.melonclaw.sleepnoise`（上架后**永远不能改**，想换请在第一次上传前说）。
@@ -22,6 +22,16 @@
 
 产物在 Actions 页面对应运行的 **Artifacts** 里下载（`sleep-noise-<编号>.zip`），截图在 `screenshots-api35`。
 versionCode 自动用运行编号，每次构建都递增，Play 要求每次上传的 versionCode 更大。
+
+## 只想自己用？不必走 12 人 × 14 天
+
+Google Play 没有「自用 App 免封闭测试」的政策：新个人账号想进**正式版（Production）**，一律要先 12 人连续 14 天封闭测试（[Play 帮助：新个人账号的测试要求](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)）。但同一页写明 **内部测试（Internal testing）没有任何要求**，所以自用有两条更省事的路：
+
+1. **Play 内部测试（推荐）**：完成下面第 2–4 步（签名、建应用、应用内容）后，在「测试 → 内部测试」上传 AAB，测试者里填你自己的 Gmail（最多 100 人，家人也能加），打开加入链接后就能从 Play 商店安装，以后更新也走 Play 自动推送。不需要 12 人、不需要 14 天，也不用做商店截图那一套正式审核。
+2. **直接装 APK（最快，不碰 Play）**：从 Actions 下载签名过的 `app-release.apk`，传到手机上点开安装（需允许「安装未知应用」），或用 `adb install app-release.apk`。
+   - 注意 Google 的「开发者验证」新规：2026-09-30 起在印尼、新加坡、泰国生效，**2027 年扩展到全球**，届时未登记开发者的 APK 在认证安卓手机上将无法直接安装（[Android 开发者验证说明](https://support.google.com/android-developer-console/answer/16561738?hl=en)）。你已有 Play 开发者账号（已验证身份），把包名和签名密钥在 Play Console 里登记即可；用 **ADB 装到自己手机始终不受限制**。Google 也提供免费的「有限分发账号」（不用身份证件，最多 50 台设备），以及给高级用户的「高级安装流程」（[Android Developers Blog](https://android-developers.googleblog.com/2026/03/android-developer-verification.html)）。
+
+想公开上架给所有人用，才需要走下面完整流程，包括 12 人 × 14 天。
 
 ## 需要你亲手做的步骤
 
@@ -54,7 +64,7 @@ base64 -i upload.jks | tr -d '\n' > upload.jks.b64     # macOS
 Play 会用 **Play App Signing**（Google 托管的应用签名密钥）重新签名分发；上传密钥丢了可以在 Console 申请重置，不会导致应用作废。
 
 ### 3. 在 Play Console 创建应用
-「创建应用」：应用名称 `助眠噪音`，默认语言 **中文（简体）zh-CN**，类型「应用」，「免费」，勾选声明。
+「创建应用」：应用名称 `Sleep Noise`，默认语言 **English (United States) en-US**，类型「应用」，「免费」，勾选声明。之后在「商店详情 → 管理翻译」里加 **中文（简体）zh-CN**，名称 `助眠噪音`。
 
 ### 4. 应用内容（App content，左侧「政策和计划 → 应用内容」）
 | 项目 | 填什么 |
@@ -73,11 +83,11 @@ Play 会用 **Play App Signing**（Google 托管的应用签名密钥）重新�
 素材都在 `android/store/`：
 
 - 应用图标 512×512：`icon-512.png`
-- 置顶大图 1024×500：`feature-graphic-1024x500.png`（英文版 `-en.png`）
+- 置顶大图 1024×500：英文 `feature-graphic-1024x500-en.png`（默认），中文 `feature-graphic-1024x500.png`
 - 手机截图（至少 2 张）：CI 产物 `screenshots-api35` 里的 `01-idle-zh.png`、`02-playing-zh.png`、`03-timer-menu-zh.png`；英文 `07-idle-en.png`、`08-playing-en.png`
 - 类别：**健康与健身**（或「生活时尚」）
 
-文案（中文 zh-CN）：
+文案（中文 zh-CN，作为翻译添加）：
 - 简短说明（≤80 字）：`棕噪音助眠：一键播放，定时自动渐弱关闭，熄屏可用，完全离线、无广告。`
 - 完整说明：
   ```
@@ -91,7 +101,7 @@ Play 会用 **Play App Signing**（Google 托管的应用签名密钥）重新�
   · 音量用手机自带的音量键调节
   ```
 
-英文（en-US，在「管理翻译」里添加）：
+英文（en-US，默认语言）：
 - Short: `Brown noise for sleep. One tap to play, sleep timer with gentle fade. Offline, no ads.`
 - Full:
   ```

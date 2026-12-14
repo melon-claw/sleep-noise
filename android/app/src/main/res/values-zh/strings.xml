@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">助眠噪音</string>
+    <string name="brown">棕噪音</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="timer_chip">定时关闭 · %1$s</string>
+    <string name="fade_hint">最后 40 秒渐弱</string>
+    <string name="status_continuous">%1$s · 持续播放</string>
+    <string name="status_remaining">%1$s · %2$s 后关闭</string>
+    <string name="status_fading">渐弱中… %1$s</string>
+    <string name="timer_off">不定时</string>
+    <string name="dur_h">%1$d 小时</string>
+    <string name="dur_hm">%1$d 小时 %2$d 分</string>
+    <string name="dur_m">%1$d 分钟</string>
+    <string name="timer_custom">自定义…</string>
+    <string name="custom_title">自定义时长</string>
+    <string name="unit_h">小时</string>
+    <string name="unit_m">分钟</string>
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+    <string name="timer_title">定时关闭</string>
+    <string name="stop">停止</string>
+    <string name="channel">播放控制</string>
+    <string name="notif_countdown">定时关闭倒计时</string>
+    <string name="notif_continuous">持续播放</string>
+</resources>
