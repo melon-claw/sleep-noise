@@ -36,7 +36,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var timerChip: TextView
 
-    private val presets = intArrayOf(0, 30, 60, 120, 480)
+    private val presets = intArrayOf(0, 30, 60) // same presets as the web app; anything else via 自定义
 
     private val tick = object : Runnable {
         override fun run() { render(); ui.postDelayed(this, 500) }

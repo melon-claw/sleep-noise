@@ -51,6 +51,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         api: [26, 35]
     steps:
@@ -69,7 +70,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: bash android/ci/smoke.sh out/apk/debug/app-debug.apk shots-${{ matrix.api }}
+          script: bash android/ci/smoke.sh out/outputs/apk/debug/app-debug.apk shots-${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
