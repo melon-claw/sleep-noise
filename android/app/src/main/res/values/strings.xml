@@ -5,7 +5,6 @@
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="timer_chip">Sleep timer · %1$s</string>
-    <string name="fade_hint">Fades out over the last 40 s</string>
     <string name="status_continuous">%1$s · playing</string>
     <string name="status_remaining">%1$s · stops in %2$s</string>
     <string name="status_fading">Fading out… %1$s</string>
