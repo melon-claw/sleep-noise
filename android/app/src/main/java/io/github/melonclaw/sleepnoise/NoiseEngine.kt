@@ -13,9 +13,9 @@ import java.nio.ByteOrder
  * fade-out is driven by the audio thread itself and keeps working with the screen off.
  */
 class NoiseEngine(private val ctx: Context, private val gain: () -> Float) {
-    private val sampleRate = 22050
+    private var sampleRate = 22050 // taken from the WAV header
     private val chunk = 2048
-    private val xfadeLen = sampleRate / 5 // 200 ms crossfade when switching sounds
+    private val xfadeLen get() = sampleRate / 5 // 200 ms crossfade when switching sounds
 
     private val cache = HashMap<String, ShortArray>()
     @Volatile private var pending: ShortArray? = null
@@ -25,6 +25,7 @@ class NoiseEngine(private val ctx: Context, private val gain: () -> Float) {
 
     fun start(sound: String) {
         if (running) { setSound(sound); return }
+        val first = load(sound)
         val minBuf = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val t = AudioTrack.Builder()
             .setAudioAttributes(
@@ -44,7 +45,6 @@ class NoiseEngine(private val ctx: Context, private val gain: () -> Float) {
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         track = t
-        val first = load(sound)
         running = true
         t.play()
         thread = Thread({ loop(t, first) }, "noise").apply { priority = Thread.MAX_PRIORITY; start() }
@@ -71,6 +71,7 @@ class NoiseEngine(private val ctx: Context, private val gain: () -> Float) {
         val out = ShortArray(chunk)
         while (running) {
             pending?.let { if (it !== cur) { old = cur; oldPos = pos; cur = it; pos = 0; xf = xfadeLen }; pending = null }
+            val xfadeLen = this.xfadeLen
             val target = gain().coerceIn(0f, 1f)
             // limit how fast gain can rise so starting/unpausing is never a jolt
             val g1 = if (target > g0) minOf(target, g0 + 0.08f) else target
@@ -101,6 +102,7 @@ class NoiseEngine(private val ctx: Context, private val gain: () -> Float) {
             // walk RIFF chunks to find "data"
             var p = 12
             var start = 44; var len = bytes.size - 44
+            sampleRate = bb.getInt(24) // fmt chunk directly follows the RIFF header in our files
             while (p + 8 <= bytes.size) {
                 val id4 = String(bytes, p, 4, Charsets.US_ASCII)
                 val size = bb.getInt(p + 4)
