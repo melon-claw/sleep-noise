@@ -1,9 +1,9 @@
-const CACHE = 'sleepnoise-v8';
+const CACHE = 'sleepnoise-v9';
 const FILES = [
   './', 'index.html', 'app.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
   'img/brown-portrait.webp', 'img/brown-landscape.webp',
-  'audio/brown-c.wav', 'audio/brown-c-fade.wav',
+  'audio/brown-d.wav', 'audio/brown-d-fade.wav',
 ];
 
 // cache: 'reload' bypasses the HTTP cache so an update never re-caches old files.
