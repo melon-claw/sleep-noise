@@ -100,11 +100,12 @@ class MainActivity : Activity() {
         status = text("", 15f, 0xFFC9D1D9.toInt()).apply {
             fontFeatureSettings = "tnum"; minHeight = dp(22)
         }
-        col.addView(status)
+        col.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         space(col, 28)
 
         timerChip = text("", 15f, 0xFFE6EDF3.toInt()).apply {
             setPadding(dp(20), dp(10), dp(20), dp(10))
+            maxLines = 1
             background = GradientDrawable().apply {
                 cornerRadius = dp(22).toFloat()
                 setColor(0xB00D1117.toInt()); setStroke(dp(1), 0xFF58A6FF.toInt())
@@ -112,14 +113,14 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { pickTimer() }
         }
-        col.addView(timerChip)
+        col.addView(timerChip, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         space(col, 8)
         col.addView(text(getString(R.string.fade_hint), 12f, 0xFF8B949E.toInt()))
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             addView(FrameLayout(this@MainActivity).apply {
-                addView(col, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+                addView(col, FrameLayout.LayoutParams(dp(300), WRAP_CONTENT, Gravity.CENTER))
             }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }
         root.addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
