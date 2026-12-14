@@ -54,6 +54,7 @@ shot 01-idle-zh
 tap_desc "播放|Play"
 sleep 4
 shot 02-playing-zh
+[ -n "$(find_node 'v[0-9]+[.][0-9]+[.][0-9]+')" ] # version label is visible
 adb shell dumpsys activity services $PKG | tee "$OUT/services.txt"
 grep -q "isForeground=true" "$OUT/services.txt"
 adb shell dumpsys media_session | tee "$OUT/media_session.txt"

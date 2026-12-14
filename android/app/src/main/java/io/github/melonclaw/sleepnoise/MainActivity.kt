@@ -114,6 +114,10 @@ class MainActivity : Activity() {
         col.addView(timerChip, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         space(col, 8)
         col.addView(text(getString(R.string.fade_hint), 12f, 0xFF8B949E.toInt()))
+        space(col, 28)
+        // the last number is the versionCode shown in Play Console
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        col.addView(text("v$version", 12f, 0xFF8B949E.toInt()))
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
