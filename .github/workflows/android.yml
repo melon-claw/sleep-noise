@@ -81,3 +81,35 @@ jobs:
         with:
           name: screenshots-api${{ matrix.api }}
           path: shots-${{ matrix.api }}
+
+  # Uploads the signed AAB to the Play "internal testing" track.
+  # Runs only on main, after the emulator tests pass, and only when the
+  # PLAY_SERVICE_ACCOUNT_JSON secret exists (see android/PUBLISHING.md).
+  # The first AAB must be uploaded by hand in Play Console; Google's API
+  # can't do that. Until the app's first release is rolled out, Play only
+  # accepts "draft" releases from the API, so the default is draft. After
+  # that, set repo variable PLAY_RELEASE_STATUS=completed to roll out
+  # to testers automatically.
+  play-internal:
+    needs: [build, emulator-test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for Play credentials
+        id: creds
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$SA" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No PLAY_SERVICE_ACCOUNT_JSON secret; skipping Play upload"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.creds.outputs.ok == 'true'
+        with: { name: "sleep-noise-${{ github.run_number }}", path: out }
+      - uses: r0adkll/upload-google-play@v1
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.melonclaw.sleepnoise
+          releaseFiles: out/outputs/bundle/release/app-release.aab
+          tracks: internal
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}

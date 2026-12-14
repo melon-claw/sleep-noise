@@ -127,3 +127,16 @@ Play 会用 **Play App Signing**（Google 托管的应用签名密钥）重新�
 
 ## 以后更新
 改代码 → push → Actions 产出新 AAB（versionCode 自动递增）→ Play Console 新建版本上传。
+
+### 自动上传到内部测试（可选，一次性设置约 10 分钟）
+Google Play 发布 API（Publishing API）可以让 CI 自动上传 AAB。限制：**第一个 AAB 必须在 Play Console 网页里手动上传**，API 不能做第一次。之后 `.github/workflows/android.yml` 里的 `play-internal` 任务会在 main 上构建并通过模拟器测试后，自动把 AAB 传到内部测试轨道。
+
+需要你亲手做（涉及创建凭据，只能你来）：
+1. 打开 [Google Cloud Console](https://console.cloud.google.com/)，新建或选一个项目，启用 **Google Play Android Developer API**。
+2. 「IAM 和管理 → 服务账号」→ 创建服务账号（不用给任何 Cloud 角色）→「密钥 → 添加密钥 → JSON」，下载 JSON 文件。
+3. Play Console →「用户和权限」→ 邀请新用户 → 填服务账号邮箱（`…@….iam.gserviceaccount.com`）→「应用权限」里加 Sleep Noise，勾选「发布到测试轨道」「管理测试轨道和修改测试人员列表」→ 邀请。
+4. GitHub 仓库 → Settings → Secrets and variables → Actions → New repository secret：名字 `PLAY_SERVICE_ACCOUNT_JSON`，值是 JSON 文件的全部内容。然后删掉本地 JSON（或放进 1Password）。
+
+发布状态：应用第一次推出之前，API 只能建「草稿」版本，所以默认 `draft`，CI 上传后你在 Play Console 点一下「发布」。第一次内部测试发布后，在 Settings → Secrets and variables → Actions → **Variables** 里加 `PLAY_RELEASE_STATUS` = `completed`，以后 push 到 main 就会自动推送给测试者，不用再点。
+
+商店图片也可以用 API 上传，但只需要传一次，手动拖更简单。
