@@ -2,7 +2,9 @@ const FADE_S = 40;
 const PRESETS = [0, 30, 600];
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-const VERSION = 'v9';
+const VERSION = 'v10';
+const REPO = 'https://github.com/melon-claw/sleep-noise';
+const INFO_URL = { privacy: 'privacy.html', contact: 'mailto:admin@melon-lab.com', source: REPO };
 const LOOP_SRC = 'audio/brown-d.wav';
 const FADE_SRC = 'audio/brown-d-fade.wav';
 
@@ -14,6 +16,12 @@ const T = {
     offline: '已可离线使用', fail: '无法播放：', play: '播放棕噪音', pause: '暂停', toggle: 'EN',
     toggleLabel: 'Switch to English', toggleLang: 'en', timers: '定时关闭', customLabel: '自定义定时（分钟）',
     started: '开始播放', sep: '，', stopped: '已停止',
+    close: '关闭',
+    info: {
+      privacy: ['隐私声明', '助眠噪音不收集、不存储、也不分享任何个人信息。\n\n• 不需要账号，没有广告，没有统计或跟踪\n• 声音在本机播放；网页托管在 GitHub Pages，GitHub 可能会记录访问日志（如 IP 地址）\n• 定时设置保存在你的设备上', '完整声明'],
+      contact: ['联系我们', '有问题或建议，欢迎发邮件给我们：\n\nadmin@melon-lab.com', '写邮件'],
+      source: ['开源', '助眠噪音是开源项目，源代码公开在 GitHub：\n\ngithub.com/melon-claw/sleep-noise', '查看代码'],
+    },
   },
   en: {
     title: 'Sleep Noise', sound: 'Brown noise', none: 'No timer', custom: 'Custom', min: 'min', ok: 'Set',
@@ -22,6 +30,12 @@ const T = {
     offline: 'Available offline', fail: 'Cannot play: ', play: 'Play brown noise', pause: 'Pause', toggle: '中文',
     toggleLabel: '切换到中文', toggleLang: 'zh-CN', timers: 'Sleep timer', customLabel: 'Custom timer (minutes)',
     started: 'Playing', sep: ', ', stopped: 'Stopped',
+    close: 'Close',
+    info: {
+      privacy: ['Privacy', 'Sleep Noise does not collect, store, or share any personal information.\n\n• No account, no ads, no analytics or tracking\n• Sound plays on your device; this page is hosted on GitHub Pages, and GitHub may log visits (such as IP addresses)\n• Your timer setting is saved on your device', 'Full policy'],
+      contact: ['Contact us', 'Questions or suggestions? Email us:\n\nadmin@melon-lab.com', 'Send email'],
+      source: ['Open source', 'Sleep Noise is an open-source project. The code is on GitHub:\n\ngithub.com/melon-claw/sleep-noise', 'View code'],
+    },
   },
 };
 const $ = (s) => document.querySelector(s);
@@ -95,6 +109,7 @@ function render() {
   $('#custom span').textContent = t.min;
   $('#custom button').textContent = t.ok;
   $('#offline').textContent = (swReady ? t.offline + ' · ' : '') + VERSION;
+  document.querySelectorAll('#info button').forEach(b => { b.textContent = t.info[b.dataset.info][0]; });
   playBtn.innerHTML = playing ? PAUSE : PLAY;
   playBtn.classList.toggle('on', playing);
   playBtn.setAttribute('aria-label', playing ? L().pause : L().play);
@@ -193,6 +208,18 @@ function setMinutes(m) {
 }
 
 $('#lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; save(); render(); if (playing) setMediaSession(); };
+
+$('#info').onclick = (e) => {
+  const key = e.target.dataset.info;
+  if (!key) return;
+  const [title, body, open] = L().info[key];
+  $('#infoTitle').textContent = title;
+  $('#infoBody').textContent = body;
+  $('#infoLink').textContent = open;
+  $('#infoLink').href = INFO_URL[key];
+  $('#infoClose').textContent = L().close;
+  $('#infoDlg').showModal();
+};
 
 playBtn.onclick = () => (playing ? stop() : start());
 

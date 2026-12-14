@@ -24,4 +24,14 @@
     <string name="channel">Playback controls</string>
     <string name="notif_countdown">Sleep timer running</string>
     <string name="notif_continuous">Playing continuously</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_body">Sleep Noise does not collect, store, or share any personal information.\n\n• No account, no ads, no analytics or tracking\n• The app does not use the internet; sound is built in and plays on your device\n• Your timer setting is saved on your device</string>
+    <string name="privacy_open">Full policy</string>
+    <string name="contact">Contact us</string>
+    <string name="contact_body">Questions or suggestions? Email us:\n\nadmin@melon-lab.com</string>
+    <string name="contact_open">Send email</string>
+    <string name="source">Open source</string>
+    <string name="source_body">Sleep Noise is an open-source project. The code is on GitHub:\n\ngithub.com/melon-claw/sleep-noise</string>
+    <string name="source_open">View code</string>
+    <string name="close">Close</string>
 </resources>

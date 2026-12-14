@@ -2,11 +2,13 @@ package io.github.melonclaw.sleepnoise
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -24,6 +26,7 @@ import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
 /** One screen: a big play button and a sleep-timer chip. Brown noise only. */
 class MainActivity : Activity() {
@@ -114,7 +117,13 @@ class MainActivity : Activity() {
         col.addView(timerChip, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         space(col, 8)
         col.addView(text(getString(R.string.fade_hint), 12f, 0xFF8B949E.toInt()))
-        space(col, 28)
+        space(col, 16)
+        col.addView(LinearLayout(this).apply {
+            addInfoLink(R.string.privacy, R.string.privacy_body, R.string.privacy_open, PRIVACY_URL)
+            addInfoLink(R.string.contact, R.string.contact_body, R.string.contact_open, CONTACT_URL)
+            addInfoLink(R.string.source, R.string.source_body, R.string.source_open, REPO_URL)
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        space(col, 4)
         // the last number is the versionCode shown in Play Console
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         col.addView(text("v$version", 12f, 0xFF8B949E.toInt()))
@@ -145,6 +154,31 @@ class MainActivity : Activity() {
         text = s; textSize = sp; setTextColor(color); gravity = Gravity.CENTER
         typeface = Typeface.DEFAULT
         setShadowLayer(dp(4).toFloat(), 0f, dp(1).toFloat(), Color.BLACK)
+    }
+
+    /** A small text button that explains itself in a dialog; the link opens only if asked for. */
+    private fun LinearLayout.addInfoLink(title: Int, body: Int, openLabel: Int, url: String) {
+        addView(text(getString(title), 13f, 0xFFC9D1D9.toInt()).apply {
+            minHeight = dp(48)
+            isClickable = true; isFocusable = true
+            setOnClickListener {
+                AlertDialog.Builder(this@MainActivity, android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle(title)
+                    .setMessage(body)
+                    .setPositiveButton(openLabel) { _, _ -> openUrl(url) }
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+            }
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            val action = if (url.startsWith("mailto:")) Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+            startActivity(Intent(action, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) { // no browser or mail app installed
+            Toast.makeText(this, url.removePrefix("mailto:"), Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun space(parent: LinearLayout, h: Int) = parent.addView(View(this), LinearLayout.LayoutParams(1, dp(h)))
@@ -231,5 +265,11 @@ class MainActivity : Activity() {
             .setPositiveButton(R.string.ok) { _, _ -> setMinutes(hours.value * 60 + mins.value) }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    private companion object {
+        const val REPO_URL = "https://github.com/melon-claw/sleep-noise"
+        const val CONTACT_URL = "mailto:admin@melon-lab.com"
+        const val PRIVACY_URL = "https://melon-claw.github.io/sleep-noise/privacy.html"
     }
 }

@@ -24,4 +24,14 @@
     <string name="channel">播放控制</string>
     <string name="notif_countdown">定时关闭倒计时</string>
     <string name="notif_continuous">持续播放</string>
+    <string name="privacy">隐私声明</string>
+    <string name="privacy_body">助眠噪音不收集、不存储、也不分享任何个人信息。\n\n• 不需要账号，没有广告，没有统计或跟踪\n• 应用不联网，声音内置并在本机播放\n• 定时设置保存在你的设备上</string>
+    <string name="privacy_open">完整声明</string>
+    <string name="contact">联系我们</string>
+    <string name="contact_body">有问题或建议，欢迎发邮件给我们：\n\nadmin@melon-lab.com</string>
+    <string name="contact_open">写邮件</string>
+    <string name="source">开源</string>
+    <string name="source_body">助眠噪音是开源项目，源代码公开在 GitHub：\n\ngithub.com/melon-claw/sleep-noise</string>
+    <string name="source_open">查看代码</string>
+    <string name="close">关闭</string>
 </resources>

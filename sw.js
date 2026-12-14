@@ -1,6 +1,6 @@
-const CACHE = 'sleepnoise-v9';
+const CACHE = 'sleepnoise-v10';
 const FILES = [
-  './', 'index.html', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'privacy.html', 'app.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
   'img/brown-portrait.webp', 'img/brown-landscape.webp',
   'audio/brown-d.wav', 'audio/brown-d-fade.wav',
