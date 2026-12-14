@@ -115,23 +115,30 @@ class MainActivity : Activity() {
             setOnClickListener { pickTimer() }
         }
         col.addView(timerChip, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        space(col, 8)
-        col.addView(text(getString(R.string.fade_hint), 12f, 0xFF8B949E.toInt()))
-        space(col, 16)
-        col.addView(LinearLayout(this).apply {
+
+        val footer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 0, 0, dp(12))
+        }
+        footer.addView(LinearLayout(this).apply {
             addInfoLink(R.string.privacy, R.string.privacy_body, R.string.privacy_open, PRIVACY_URL)
             addInfoLink(R.string.contact, R.string.contact_body, R.string.contact_open, CONTACT_URL)
             addInfoLink(R.string.source, R.string.source_body, R.string.source_open, REPO_URL)
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        space(col, 4)
         // the last number is the versionCode shown in Play Console
         val version = packageManager.getPackageInfo(packageName, 0).versionName
-        col.addView(text("v$version", 12f, 0xFF8B949E.toInt()))
+        footer.addView(text("v$version", 12f, 0xFF8B949E.toInt()))
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            addView(FrameLayout(this@MainActivity).apply {
-                addView(col, FrameLayout.LayoutParams(dp(300), WRAP_CONTENT, Gravity.CENTER))
+            // controls centered, footer at the bottom edge; on short screens the whole page scrolls
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+                addView(col, LinearLayout.LayoutParams(dp(300), WRAP_CONTENT))
+                addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+                addView(footer, LinearLayout.LayoutParams(dp(300), WRAP_CONTENT))
             }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         }
         root.addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
