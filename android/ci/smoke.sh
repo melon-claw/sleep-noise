@@ -56,6 +56,13 @@ AUID=$(echo "$PKGS" | tr -d '\r' | sed -n "s/^package:$PKG uid:\([0-9]*\).*/\1/p
 echo "app uid=$AUID"; [ -n "$AUID" ]
 audio_playing() { adb shell dumpsys audio | grep "u/pid:$AUID/" | tee -a "$OUT/audio.txt" | grep -q "state:started"; }
 shot 01-idle-zh
+# privacy / contact / open-source links each open a dialog
+for link in "隐私声明|Privacy" "联系我们|Contact us" "开源|Open source"; do
+  tap_desc "$link"
+  wait_node "关闭|Close|CLOSE"
+  tap_desc "关闭|Close|CLOSE"
+  sleep 1
+done
 tap_desc "播放|Play"
 sleep 4
 shot 02-playing-zh

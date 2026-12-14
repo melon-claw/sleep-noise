@@ -31,3 +31,7 @@ A minimal brown-noise app for falling asleep. Press play, and a soft, seamless b
 
 - **Web:** any static file server, e.g. `python3 -m http.server`, then open http://localhost:8000. When you change an asset, bump `CACHE` in `sw.js` and `VERSION` in `app.js`.
 - **Android:** open `android/` in Android Studio, or push and let GitHub Actions build and test it. Details are in [android/DEVELOPMENT.en.md](android/DEVELOPMENT.en.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Melon Lab

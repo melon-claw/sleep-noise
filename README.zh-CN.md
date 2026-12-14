@@ -31,3 +31,7 @@
 
 - **网页版**：用任意静态文件服务器，比如 `python3 -m http.server`，然后打开 http://localhost:8000。改了静态资源要同时改 `sw.js` 里的 `CACHE` 和 `app.js` 里的 `VERSION`。
 - **安卓版**：用 Android Studio 打开 `android/` 文件夹，或者直接 push，让 GitHub Actions 构建和测试。详见 [android/DEVELOPMENT.md](android/DEVELOPMENT.md)。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Melon Lab
