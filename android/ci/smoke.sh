@@ -35,7 +35,9 @@ PY
 }
 if [ "$API" -ge 33 ]; then adb shell cmd locale set-app-locales $PKG --locales zh-CN || true; fi
 adb shell am start -W -n $PKG/.MainActivity
-AUID=$(adb shell dumpsys package $PKG | grep -m1 -o "userId=[0-9]*" | cut -d= -f2)
+PKGS=$(adb shell pm list packages -U)
+AUID=$(echo "$PKGS" | tr -d '\r' | sed -n "s/^package:$PKG uid:\([0-9]*\).*/\1/p")
+echo "app uid=$AUID"; [ -n "$AUID" ]
 audio_playing() { adb shell dumpsys audio | grep "u/pid:$AUID/" | tee -a "$OUT/audio.txt" | grep -q "state:started"; }
 shot 01-idle-zh
 tap_desc "播放|Play"
@@ -45,7 +47,7 @@ adb shell dumpsys activity services $PKG | tee "$OUT/services.txt"
 grep -q "isForeground=true" "$OUT/services.txt"
 adb shell dumpsys media_session | tee "$OUT/media_session.txt"
 grep -A12 "package=$PKG" "$OUT/media_session.txt" | grep -q "active=true"
-grep -A12 "package=$PKG" "$OUT/media_session.txt" | grep -q "state=PLAYING"
+grep -A12 "package=$PKG" "$OUT/media_session.txt" | grep -q "state=PLAYING\|state=3,"
 audio_playing
 # screen off for 20 s, service must still be playing
 adb shell input keyevent KEYCODE_SLEEP; sleep 20; adb shell input keyevent KEYCODE_WAKEUP
