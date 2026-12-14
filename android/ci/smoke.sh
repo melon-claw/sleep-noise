@@ -6,7 +6,11 @@ APK=$1; OUT=$2; PKG=io.github.melonclaw.sleepnoise
 mkdir -p "$OUT"
 adb install -r -g "$APK"
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
-shot() { sleep 2; adb exec-out screencap -p > "$OUT/$1.png"; }
+shot() {
+  sleep 2; adb exec-out screencap -p > "$OUT/$1.png"
+  # also print into the job log so screenshots can be read without artifact storage access
+  set +x; echo "B64BEGIN $1"; base64 -w0 "$OUT/$1.png"; echo; echo "B64END"; set -x
+}
 tap_desc() { # tap the view whose content-desc or text matches $1
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null
   adb shell cat /sdcard/ui.xml > "$OUT/ui.xml"
