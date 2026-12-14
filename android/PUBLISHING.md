@@ -137,10 +137,9 @@ CI 用 Workload Identity Federation 免密钥登录 Google：GitHub Actions 每�
 - 服务账号 `play-uploader@sleep-noise-publish.iam.gserviceaccount.com`，没有任何项目角色
 - 身份提供方 `github/sleep-noise`，只接受本仓库 `main` 分支的运行
 
-还需要你亲手做：
-1. 在 Play Console 手动上传第一个 AAB（见上面的限制）。
-2. Play Console →「用户和权限」→ 邀请新用户 → 填上面的服务账号邮箱 →「应用权限」里加 Sleep Noise，勾选「发布到测试轨道」「管理测试轨道和修改测试人员列表」→ 邀请。
-3. GitHub 仓库 → Settings → Secrets and variables → Actions → **Variables** → 新建 `PLAY_UPLOAD_ENABLED` = `true`。没有这个变量时，`play-internal` 任务会跳过。
+Play Console 这边也已完成：第一个 AAB（版本 17）已手动发布到内部测试；服务账号已加入「用户和权限」，只有 Sleep Noise 的「查看应用信息」和「发布到测试轨道」权限，不能发布正式版。
+
+最后一步是打开开关：GitHub 仓库 → Settings → Secrets and variables → Actions → **Variables** → 新建 `PLAY_UPLOAD_ENABLED` = `true`。没有这个变量时，`play-internal` 任务会跳过。
 
 发布状态：应用第一次推出之前，API 只能建「草稿」版本，所以默认 `draft`，CI 上传后你在 Play Console 点一下「发布」。第一次内部测试发布后，在 Settings → Secrets and variables → Actions → **Variables** 里加 `PLAY_RELEASE_STATUS` = `completed`，以后 push 到 main 就会自动推送给测试者，不用再点。
 
