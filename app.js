@@ -2,7 +2,7 @@ const FADE_S = 40;
 const PRESETS = [0, 30, 600];
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-const VERSION = 'v7';
+const VERSION = 'v8';
 const LOOP_SRC = 'audio/brown-c.wav';
 const FADE_SRC = 'audio/brown-c-fade.wav';
 
@@ -50,12 +50,40 @@ audio.volume = 0.5;
 const canSetVolume = Math.abs(audio.volume - 0.5) < 0.01;
 audio.volume = 1;
 
+// Gapless mode (Android/desktop): <audio loop> leaves a tiny pause at the loop point in
+// Chrome, so loop the decoded buffer in Web Audio instead and feed it to the <audio>
+// element through a MediaStream; lock-screen controls and background play keep working.
+// iOS (canSetVolume false) keeps the plain file loop.
+let wa = canSetVolume && 'AudioContext' in window && 'srcObject' in audio;
+let ctx, dest, buf, src, bufPromise;
+if (wa) {
+  try {
+    try { ctx = new AudioContext({ sampleRate: 11025 }); } catch (e) { ctx = new AudioContext(); }
+    dest = ctx.createMediaStreamDestination();
+  } catch (e) { wa = false; }
+}
+function loadBuffer() {
+  if (!bufPromise) {
+    bufPromise = fetch(LOOP_SRC).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => (buf = b));
+    bufPromise.catch(() => { bufPromise = null; });
+  }
+  return bufPromise;
+}
+if (wa) loadBuffer().catch(() => {});
+
+function stopSource() {
+  if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; }
+  if (ctx && ctx.state === 'running') ctx.suspend();
+}
+
 function save() {
   try { localStorage.setItem('sleepnoise', JSON.stringify({ minutes, lang })); } catch (e) {}
 }
 
 function setLoopSrc() {
   ignorePauseUntil = Date.now() + 1500;
+  audio.volume = 1;
+  if (wa) return;
   audio.loop = true;
   audio.src = LOOP_SRC;
   audio.volume = 1;
@@ -109,7 +137,23 @@ function armTimer() {
 
 async function start() {
   fading = false;
-  if (audio.loop !== true || !audio.src.endsWith(LOOP_SRC)) setLoopSrc();
+  if (wa) {
+    try {
+      const resumed = ctx.resume();
+      await loadBuffer();
+      await resumed;
+      if (!src) {
+        src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        src.connect(dest); src.start();
+      }
+      if (audio.srcObject !== dest.stream) { ignorePauseUntil = Date.now() + 1500; audio.srcObject = dest.stream; }
+      audio.volume = 1;
+    } catch (e) {
+      // fall back to the plain file loop
+      wa = false; stopSource(); audio.srcObject = null; setLoopSrc();
+    }
+  } else if (audio.loop !== true || !audio.src.endsWith(LOOP_SRC)) setLoopSrc();
   armTimer();
   try { await audio.play(); } catch (e) { status.textContent = L().fail + e.message; announce(status.textContent); return; }
   playing = true;
@@ -121,6 +165,7 @@ async function start() {
 function stop() {
   playing = false; fading = false; endAt = 0;
   audio.pause();
+  if (wa) stopSource();
   setLoopSrc();
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   render();
@@ -153,7 +198,7 @@ audio.addEventListener('timeupdate', tick); // keeps firing when the screen is l
 audio.addEventListener('ended', () => { if (fading) stop(); });
 audio.addEventListener('pause', () => {
   // paused from lock screen / headphones
-  if (playing && !audio.ended && Date.now() > ignorePauseUntil) { playing = false; endAt = 0; fading = false; render(); }
+  if (playing && !audio.ended && Date.now() > ignorePauseUntil) stop();
 });
 
 function setMediaSession() {

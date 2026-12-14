@@ -1,4 +1,4 @@
-const CACHE = 'sleepnoise-v7';
+const CACHE = 'sleepnoise-v8';
 const FILES = [
   './', 'index.html', 'app.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
