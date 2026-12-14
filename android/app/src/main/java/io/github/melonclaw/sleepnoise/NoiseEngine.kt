@@ -41,7 +41,7 @@ class NoiseEngine(private val ctx: Context, private val gain: () -> Float) {
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build()
             )
-            .setBufferSizeInBytes(maxOf(minBuf, sampleRate)) // ~0.5 s
+            .setBufferSizeInBytes(maxOf(minBuf, sampleRate * 2)) // 1 s of 16-bit mono; must be a whole number of frames
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         track = t

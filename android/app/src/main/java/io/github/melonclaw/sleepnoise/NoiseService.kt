@@ -126,7 +126,12 @@ class NoiseService : Service() {
             registerReceiver(noisyReceiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
             noisyRegistered = true
         }
-        engine = NoiseEngine(this, ::currentGain).also { it.start(sound) }
+        try {
+            engine = NoiseEngine(this, ::currentGain).also { it.start(sound) }
+        } catch (e: Exception) {
+            android.util.Log.e("NoiseService", "audio start failed", e)
+            engine = null; stopPlayback(); return
+        }
         PlayerState.playing = true
         session.isActive = true
         updateSession()
