@@ -1,5 +1,5 @@
 const FADE_S = 40;
-const PRESETS = [0, 30, 60];
+const PRESETS = [0, 30, 600];
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 const LOOP_SRC = 'audio/brown.wav';
@@ -10,13 +10,17 @@ const T = {
     title: '助眠噪音', sound: '棕噪音', none: '不定时', custom: '自定义', min: '分钟', ok: '确定',
     h: (n) => `${n} 小时`, m: (n) => `${n} 分`, hm: (h, m) => `${h} 小时 ${m} 分`,
     timer: (t) => `定时 ${t}`, endless: '持续播放', left: (t) => `${t} 后关闭`, fading: (t) => `渐弱中… ${t}`,
-    offline: '已可离线使用', fail: '无法播放：', play: '播放', pause: '暂停', toggle: 'EN',
+    offline: '已可离线使用', fail: '无法播放：', play: '播放棕噪音', pause: '暂停', toggle: 'EN',
+    toggleLabel: 'Switch to English', toggleLang: 'en', timers: '定时关闭', customLabel: '自定义定时（分钟）',
+    started: '开始播放', sep: '，', stopped: '已停止',
   },
   en: {
     title: 'Sleep Noise', sound: 'Brown noise', none: 'No timer', custom: 'Custom', min: 'min', ok: 'Set',
     h: (n) => `${n} h`, m: (n) => `${n} min`, hm: (h, m) => `${h} h ${m} min`,
     timer: (t) => `Timer ${t}`, endless: 'Playing', left: (t) => `Stops in ${t}`, fading: (t) => `Fading out… ${t}`,
-    offline: 'Available offline', fail: 'Cannot play: ', play: 'Play', pause: 'Pause', toggle: '中文',
+    offline: 'Available offline', fail: 'Cannot play: ', play: 'Play brown noise', pause: 'Pause', toggle: '中文',
+    toggleLabel: '切换到中文', toggleLang: 'zh-CN', timers: 'Sleep timer', customLabel: 'Custom timer (minutes)',
+    started: 'Playing', sep: ', ', stopped: 'Stopped',
   },
 };
 const $ = (s) => document.querySelector(s);
@@ -26,10 +30,12 @@ const status = $('#status');
 const customBtn = $('#customBtn');
 const customForm = $('#custom');
 const customMin = $('#customMin');
+const live = $('#live');
+function announce(msg) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 50); }
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('sleepnoise') || '{}'); } catch (e) {}
-let minutes = saved.minutes ?? 60;
+let minutes = saved.minutes ?? 600;
 let lang = saved.lang === 'en' ? 'en' : 'zh';
 const L = () => T[lang];
 let swReady = false;
@@ -65,6 +71,11 @@ function render() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.title = t.title;
   $('#lang').textContent = t.toggle;
+  $('#lang').lang = t.toggleLang;
+  $('#lang').setAttribute('aria-label', t.toggleLabel);
+  $('#title').textContent = t.title;
+  $('#timersLabel').textContent = t.timers;
+  $('#customLabel').textContent = t.customLabel;
   document.querySelectorAll('#timers button[data-m]').forEach(b => { b.textContent = +b.dataset.m ? fmtMin(+b.dataset.m) : t.none; });
   customMin.placeholder = t.min;
   $('#custom span').textContent = t.min;
@@ -73,9 +84,10 @@ function render() {
   playBtn.innerHTML = playing ? PAUSE : PLAY;
   playBtn.classList.toggle('on', playing);
   playBtn.setAttribute('aria-label', playing ? L().pause : L().play);
-  document.querySelectorAll('#timers button[data-m]').forEach(b => b.classList.toggle('sel', +b.dataset.m === minutes));
+  document.querySelectorAll('#timers button[data-m]').forEach(b => { const on = +b.dataset.m === minutes; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
   const isCustom = !PRESETS.includes(minutes);
   customBtn.classList.toggle('sel', isCustom);
+  customBtn.setAttribute('aria-expanded', customForm.classList.contains('show'));
   customBtn.textContent = isCustom ? fmtMin(minutes) : L().custom;
   renderStatus();
 }
@@ -98,10 +110,11 @@ async function start() {
   fading = false;
   if (audio.loop !== true || !audio.src.endsWith(LOOP_SRC)) setLoopSrc();
   armTimer();
-  try { await audio.play(); } catch (e) { status.textContent = L().fail + e.message; return; }
+  try { await audio.play(); } catch (e) { status.textContent = L().fail + e.message; announce(status.textContent); return; }
   playing = true;
   setMediaSession();
   render();
+  announce(L().started + (minutes ? L().sep + L().timer(fmtMin(minutes)) : ''));
 }
 
 function stop() {
@@ -110,6 +123,7 @@ function stop() {
   setLoopSrc();
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   render();
+  announce(L().stopped);
 }
 
 function beginFade() {
@@ -161,6 +175,7 @@ function setMinutes(m) {
     armTimer();
   }
   render();
+  announce(minutes ? L().timer(fmtMin(minutes)) : L().none);
 }
 
 $('#lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; save(); render(); if (playing) setMediaSession(); };
@@ -172,6 +187,7 @@ $('#timers').onclick = (e) => {
   if (!b) return;
   if (b === customBtn) {
     customForm.classList.toggle('show');
+    render();
     if (customForm.classList.contains('show')) {
       customMin.value = PRESETS.includes(minutes) ? '' : minutes;
       customMin.focus();
@@ -181,10 +197,14 @@ $('#timers').onclick = (e) => {
   setMinutes(+b.dataset.m);
 };
 
+customForm.onkeydown = (e) => {
+  if (e.key === 'Escape') { customForm.classList.remove('show'); render(); customBtn.focus(); }
+};
+
 customForm.onsubmit = (e) => {
   e.preventDefault();
   const m = Math.round(+customMin.value);
-  if (m >= 1 && m <= 1440) { customMin.blur(); setMinutes(m); }
+  if (m >= 1 && m <= 1440) { setMinutes(m); customBtn.focus(); }
 };
 
 setLoopSrc();
