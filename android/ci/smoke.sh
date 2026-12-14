@@ -25,7 +25,7 @@ want,f=sys.argv[1],sys.argv[2]
 x=open(f,encoding='utf-8').read()
 for m in re.finditer(r'<node [^>]*>',x):
     n=m.group(0)
-    if f'content-desc="{want}"' in n or re.search(r'text="'+re.escape(want),n):
+    if re.search(r'(content-desc|text)="(' + want + ')',n):
         a=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()))
         print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
@@ -35,31 +35,36 @@ PY
 }
 if [ "$API" -ge 33 ]; then adb shell cmd locale set-app-locales $PKG --locales zh-CN || true; fi
 adb shell am start -W -n $PKG/.MainActivity
+AUID=$(adb shell dumpsys package $PKG | grep -m1 -o "userId=[0-9]*" | cut -d= -f2)
+audio_playing() { adb shell dumpsys audio | grep "u/pid:$AUID/" | tee -a "$OUT/audio.txt" | grep -q "state:started"; }
 shot 01-idle-zh
-tap_desc 播放
+tap_desc "播放|Play"
 sleep 4
 shot 02-playing-zh
 adb shell dumpsys activity services $PKG | tee "$OUT/services.txt"
 grep -q "isForeground=true" "$OUT/services.txt"
 adb shell dumpsys media_session | tee "$OUT/media_session.txt"
-grep -q "state=PlaybackState {state=3\|state=3" "$OUT/media_session.txt"
+grep -A12 "package=$PKG" "$OUT/media_session.txt" | grep -q "active=true"
+grep -A12 "package=$PKG" "$OUT/media_session.txt" | grep -q "state=PLAYING"
+audio_playing
 # screen off for 20 s, service must still be playing
 adb shell input keyevent KEYCODE_SLEEP; sleep 20; adb shell input keyevent KEYCODE_WAKEUP
 adb shell dumpsys activity services $PKG | grep -q "isForeground=true"
+audio_playing
 adb shell wm dismiss-keyguard || true
 adb shell am start -W -n $PKG/.MainActivity
 # open timer picker, choose custom
-tap_desc 定时关闭
+tap_desc "定时关闭|Sleep timer"
 shot 03-timer-menu-zh
-tap_desc 自定义
+tap_desc "自定义|Custom"
 shot 04-custom-zh
-tap_desc 确定
+tap_desc "确定|OK"
 shot 05-after-custom-zh
 adb shell cmd statusbar expand-notifications || true
 shot 06-notification-zh
 adb shell cmd statusbar collapse || true
 # stop
-tap_desc 暂停
+tap_desc "暂停|Pause"
 sleep 2
 ! adb shell dumpsys activity services $PKG | grep -q "isForeground=true"
 if [ "$API" -ge 33 ]; then

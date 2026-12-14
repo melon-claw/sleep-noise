@@ -36,7 +36,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var timerChip: TextView
 
-    private val presets = intArrayOf(0, 30, 60) // same presets as the web app; anything else via 自定义
+    private val presets = intArrayOf(0, 30, 600) // same presets as the web app; anything else via 自定义
 
     private val tick = object : Runnable {
         override fun run() { render(); ui.postDelayed(this, 500) }
@@ -198,7 +198,6 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
             }
             startForegroundService(Intent(this, NoiseService::class.java).setAction(NoiseService.ACTION_PLAY))
-            PlayerState.playing = true // optimistic; the service confirms
         }
         ui.postDelayed({ render() }, 50)
     }

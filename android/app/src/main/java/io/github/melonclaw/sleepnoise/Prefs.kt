@@ -16,7 +16,7 @@ object Prefs {
 
     /** Sleep timer in minutes; 0 = play until stopped. */
     var minutes: Int
-        get() = sp.getInt("minutes", 60)
+        get() = sp.getInt("minutes", 600)
         set(v) = sp.edit().putInt("minutes", v).apply()
 }
 

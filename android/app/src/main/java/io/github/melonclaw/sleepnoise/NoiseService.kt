@@ -9,7 +9,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.app.LocaleManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -59,7 +61,7 @@ class NoiseService : Service() {
         instance = this
         audioManager = getSystemService(AudioManager::class.java)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.channel), NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL, str(R.string.channel), NotificationManager.IMPORTANCE_LOW).apply {
                 setShowBadge(false)
             }
         )
@@ -75,6 +77,18 @@ class NoiseService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Strings in the app's chosen language (Android 13+ per-app language), else the system's. */
+    private fun str(id: Int): String {
+        if (Build.VERSION.SDK_INT >= 33) {
+            val locales = getSystemService(LocaleManager::class.java).applicationLocales
+            if (!locales.isEmpty) {
+                val cfg = Configuration(resources.configuration).apply { setLocales(locales) }
+                return createConfigurationContext(cfg).getString(id)
+            }
+        }
+        return getString(id)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> stopPlayback()
@@ -89,7 +103,7 @@ class NoiseService : Service() {
         armTimer()
         // Must go foreground promptly after startForegroundService().
         goForeground()
-        if (PlayerState.playing) { engine?.setSound(sound); updateSession(); return }
+        engine?.let { it.setSound(sound); updateSession(); return } // already playing: just re-arm the timer
 
         val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(
@@ -163,11 +177,11 @@ class NoiseService : Service() {
     }
 
     private fun updateSession() {
-        val name = getString(R.string.brown)
+        val name = str(R.string.brown)
         session.setMetadata(
             MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, name)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.app_name))
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, str(R.string.app_name))
                 .build()
         )
         session.setPlaybackState(
@@ -198,7 +212,7 @@ class NoiseService : Service() {
             this, 1, Intent(this, NoiseService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val name = getString(R.string.brown)
+        val name = str(R.string.brown)
         val b = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
             .setContentTitle(name)
@@ -207,22 +221,22 @@ class NoiseService : Service() {
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stop), getString(R.string.stop), stop).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stop), str(R.string.stop), stop).build())
             .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).setShowActionsInCompactView(0))
         val end = PlayerState.endAt
         if (end > 0) {
             val wallEnd = System.currentTimeMillis() + (end - SystemClock.elapsedRealtime())
-            b.setContentText(getString(R.string.notif_countdown))
+            b.setContentText(str(R.string.notif_countdown))
                 .setWhen(wallEnd).setShowWhen(true)
                 .setUsesChronometer(true).setChronometerCountDown(true)
         } else {
-            b.setContentText(getString(R.string.notif_continuous))
+            b.setContentText(str(R.string.notif_continuous))
         }
         return b.build()
     }
 
     override fun onDestroy() {
-        if (PlayerState.playing) stopPlayback()
+        if (engine != null) stopPlayback()
         session.release()
         instance = null
         super.onDestroy()
