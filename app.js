@@ -2,9 +2,9 @@ const FADE_S = 40;
 const PRESETS = [0, 30, 600];
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-const VERSION = 'v6';
-const LOOP_SRC = 'audio/brown-b.wav';
-const FADE_SRC = 'audio/brown-b-fade.wav';
+const VERSION = 'v7';
+const LOOP_SRC = 'audio/brown-c.wav';
+const FADE_SRC = 'audio/brown-c-fade.wav';
 
 const T = {
   zh: {

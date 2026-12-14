@@ -4,8 +4,8 @@ FFT-shaped noise is circular, so the 60 s buffer loops with no seam.
 Usage: python3 scripts/gen.py audio
 """
 import numpy as np, wave, sys, os
-SR = 22050
-LOOP_S = 60
+SR = 11025        # content is low-passed at 450 Hz, so 11 kHz loses nothing audible
+LOOP_S = 300      # 5-minute loop: any loop restart gap happens once per 5 min
 FADE_S = 40
 CUTOFF_HZ = 450   # low-pass: deeper, "slower" sound (user picked version B)
 SEED = 7
@@ -28,7 +28,12 @@ def write(path, y):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((y * 32767).astype('<i2').tobytes())
 
-write(f'{out}/brown-b.wav', x)
+# 30 ms fade at both ends: where a player leaves a tiny gap at the loop point,
+# it sounds like a soft dip instead of a click.
+k = int(SR * 0.03)
+ramp = np.sin(np.linspace(0, np.pi / 2, k)) ** 2
+y = x.copy(); y[:k] *= ramp; y[-k:] *= ramp[::-1]
+write(f'{out}/brown-c.wav', y)
 m = SR * FADE_S
 t = np.arange(m) / m
-write(f'{out}/brown-b-fade.wav', x[:m] * np.cos(t * np.pi / 2) ** 2)
+write(f'{out}/brown-c-fade.wav', x[:m] * np.cos(t * np.pi / 2) ** 2)
