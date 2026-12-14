@@ -90,14 +90,4 @@ if [ "$API" -ge 33 ]; then
   shot 08-playing-en
   tap_desc Pause
 fi
-# in-app language toggle (top-right 中文 / EN button)
-adb shell am start -W -n $PKG/.MainActivity
-sleep 2
-if [ -n "$(find_node '切换到中文')" ]; then
-  tap_desc "切换到中文"; sleep 3; shot 09-lang-zh
-  [ -n "$(find_node 'Switch to English')" ] && [ -n "$(find_node '播放')" ]
-else
-  tap_desc "Switch to English"; sleep 3; shot 09-lang-en
-  [ -n "$(find_node '切换到中文')" ] && [ -n "$(find_node 'Play')" ]
-fi
 echo SMOKE_OK

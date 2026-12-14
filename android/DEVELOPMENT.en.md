@@ -88,7 +88,6 @@ If you know web development, here is a rough mapping:
 
 - Since Android 14, a foreground service must declare its **type**. Here it is `mediaPlayback`, and the Play Console asks you to fill in a declaration for it.
 - **No notification permission prompt**: since Android 13 ordinary notifications need the user's permission, but playback notifications tied to a MediaSession are exempt, so the lock-screen and shade controls work without it.
-- Language: the 中文 / EN button at the top right. On Android 13+ it sets the system per-app language (`LocaleManager`), which also shows in system Settings; older versions store it in SharedPreferences and apply it in `attachBaseContext`.
 - There is **no** `INTERNET` permission, so the app physically can't go online. That makes the privacy policy's "we collect no data" directly verifiable.
 
 ### 5.2 `MainActivity.kt`: the screen
