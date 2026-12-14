@@ -6,6 +6,10 @@ APK=$1; OUT=$2; PKG=io.github.melonclaw.sleepnoise
 mkdir -p "$OUT"
 trap 'set +x; echo "=== logcat (app) ==="; adb logcat -d -v brief | grep -iE "sleepnoise|AndroidRuntime|AudioTrack|NoiseService|FATAL" | tail -150' ERR
 adb logcat -c || true
+# Slow CI emulators show "Pixel Launcher isn't responding" over the app, which swallows taps.
+# The setting is only re-read on a configuration change, so toggle night mode to apply it.
+adb shell settings put global hide_error_dialogs 1
+adb shell cmd uimode night yes || true; adb shell cmd uimode night no || true  # no-op on old Android
 adb install -r -g "$APK"
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 shot() {
